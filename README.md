@@ -1,12 +1,24 @@
+<div align="center">
+
 # ccusage-dashboards
 
-[![npm version](https://img.shields.io/npm/v/ccusage-dashboards.svg)](https://www.npmjs.com/package/ccusage-dashboards)
-[![license](https://img.shields.io/github/license/tosumitdhaka/ccusage-dashboards.svg)](LICENSE)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+**Compare coding-agent tokens, cache activity and estimated API costs on your machine.**
 
-Which model used the most tokens this week? Compare token counts, cache activity and estimated API costs across Claude Code, Codex, Antigravity and other coding agents in one local dashboard.
+[![npm version](https://img.shields.io/npm/v/ccusage-dashboards?style=flat&color=E8792A)](https://www.npmjs.com/package/ccusage-dashboards)
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-2563EB?style=flat)](package.json)
+[![Development paused](https://img.shields.io/badge/development-paused-64748B?style=flat)](https://github.com/tosumitdhaka/ccusage-dashboards/releases/tag/dashboard-v0.3.0)
+[![License: MIT](https://img.shields.io/github/license/tosumitdhaka/ccusage-dashboards?style=flat&color=16A34A)](LICENSE)
 
-This independent app reads the JSON reports that the official [ccusage CLI](https://github.com/ccusage/ccusage) builds from local usage history. Only sources detected on your machine appear. Cost estimates are **not** your subscription bill, remaining quota or reset time.
+[![npm monthly downloads](https://img.shields.io/npm/dm/ccusage-dashboards?style=flat&color=0EA5E9)](https://www.npmjs.com/package/ccusage-dashboards)
+[![GitHub Stars](https://img.shields.io/github/stars/tosumitdhaka/ccusage-dashboards?style=flat&logo=github&color=F59E0B)](https://github.com/tosumitdhaka/ccusage-dashboards/stargazers)
+
+**[Up to 4 custom charts](docs/CUSTOMIZATION.md)** · **[1 direct runtime dependency](package.json)** (v0.3.0)
+
+[Quick start](#quick-start) · [Privacy](#privacy-and-accuracy) · [Usage](#explore-your-usage) · [Run from source](#run-from-source)
+
+</div>
+
+Compare Claude Code, Codex, Antigravity and other agents in one local dashboard. This independent app reads the JSON reports that the official [ccusage CLI](https://github.com/ccusage/ccusage) builds from local usage history. Only sources detected on your machine appear. Cost estimates are **not** your subscription bill, remaining quota or reset time.
 
 **Status:** Development is paused. [v0.3.0](https://github.com/tosumitdhaka/ccusage-dashboards/releases/tag/dashboard-v0.3.0) is published on [npm](https://www.npmjs.com/package/ccusage-dashboards).
 
