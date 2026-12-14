@@ -26,13 +26,13 @@ Compare **Claude Code**, **Codex**, **Antigravity**, and other coding agents in 
 
 ## Features
 
-| Capability | Highlights (`v0.3.0`) |
+| Capability | Highlights (v0.3.0) |
 |---|---|
-| **12-Column Collision Grid** | Snap-aligned 12-column layout with `8px` gutters, 1:1 RAF-coalesced header drag-and-drop with drop ghost preview, automated collision reflow, transactional editing, and keyboard reorder (`⌃` / `⌄`). |
+| **12-Column Collision Grid** | Snap-aligned 12-column layout with 8px gutters, 1:1 RAF-coalesced header drag-and-drop with drop ghost preview, automated collision reflow, transactional editing, and keyboard reorder (`⌃` / `⌄`). |
 | **8-Edge & Corner Resizing** | Grab any border edge or corner to resize with a live floating outline and atomic commit on `pointerup` — moves never trigger full-dashboard SVG re-renders. |
-| **Unified Customization & Custom Charts** | Sticky header with global period selector (`Today`, `Last 7 Days` default, `14d`, `30d`, `90d`, `All Time`), per-widget granularity (`Daily`, `Weekly`, `Monthly`, `Hourly`), live widget toggle chips, layout lock/unlock, validated JSON export/import (`≤ 16 KiB`, excludes usage logs), and up to **4 sandboxed custom charts**. |
-| **WCAG 2.1 AA & Mobile Drawer** | High-contrast palette (`> 6.7:1`), `:focus-visible` rings, semantic landmarks, native dialog light-dismiss (`Escape` / backdrop), touch-enabled floating HTML chart tooltips, and a slide-out mobile navigation drawer (`<= 740px`). |
-| **Zero-Bundler TypeScript Core** | Authored in strict TypeScript (`src/client/`, `src/node/`), compiled to standard ESM JavaScript (`206.1 KiB` total runtime) with **1 direct production dependency** (`ccusage`), page visibility-aware polling (`document.hidden`), and safe iterative reductions that avoid V8 call-stack limits on large histories. |
+| **Unified Customization & Custom Charts** | Sticky header with global period selector (Today, Last 7 Days default, 14d, 30d, 90d, All Time), per-widget granularity (`Daily`, `Weekly`, `Monthly`, `Hourly`), live widget toggle chips, layout lock/unlock, validated JSON export/import (≤ 16 KiB, excludes usage logs), and up to **4 sandboxed custom charts**. |
+| **WCAG 2.1 AA & Mobile Drawer** | High-contrast palette (> 6.7:1), `:focus-visible` rings, semantic landmarks, native dialog light-dismiss (`Escape` / backdrop), touch-enabled floating HTML chart tooltips, and a slide-out mobile navigation drawer (≤ 740px). |
+| **Zero-Bundler TypeScript Core** | Authored in strict TypeScript (`src/client/`, `src/node/`), compiled to standard ESM JavaScript (206.1 KiB total runtime) with **1 direct production dependency** (`ccusage`), page visibility-aware polling (`document.hidden`), and safe iterative reductions that avoid V8 call-stack limits on large histories. |
 
 <table>
   <tr>
@@ -113,14 +113,16 @@ node ./node_modules/ccusage-dashboards/bin/ccusage-dashboards.mjs --port 4178
 
 Verified measurements on **`v0.3.0`** (current `main` / `docs/landing-page-refresh`):
 
-| Metric | Measured Result (`v0.3.0`) | Scope / Workload |
-|---|---:|---|
-| **Compiled Runtime Footprint** | **206.1 KiB** | `15.1 KiB` Node ESM (4 files) + `191.0 KiB` browser UI (9 static files, zero bundler) |
+| Metric | Measured Result (v0.3.0) | Scope / Workload |
+| --- | ---: | --- |
+| **Compiled Runtime Footprint** | **206.1 KiB** | 15.1 KiB Node ESM (4 files) + 191.0 KiB browser UI (9 static files, zero bundler) |
 | **Direct Runtime Dependencies** | **1** | `ccusage` only (`package.json`) |
-| **Automated Test Suite** | **114 / 114 passed** | Native `node:test` unit, HTTP, layout, schema, and snapshot tests (`0` failures) |
-| **Report Normalization (`buildView`)** | **4.20 ms** | Median of 25 runs on 1,095 daily rows (365d × 3 providers) + 2,000 sessions |
-| **Custom Chart Aggregation (`buildChart`)** | **11.72 ms** | Median of 50 runs on 1,095 daily rows (4 models/row) |
-| **12-Column Collision Solver (`relocateGridWidget`)** | **29.3 µs** | Median of 500 runs resolving 11 active panels (7 built-in + 4 custom) |
+| **Automated Test Suite** | **114 / 114 passed** | Native `node:test` unit, HTTP, layout, schema, and snapshot tests (0 failures) |
+| **Report Normalization (`buildView`)** | **4.20 ms** | 1,095 daily rows (365d × 3 providers) + 2,000 sessions |
+| **Custom Chart Aggregation (`buildChart`)** | **11.72 ms** | 1,095 daily rows (4 models/row) |
+| **12-Column Collision Solver (`relocateGridWidget`)** | **29.3 µs** | 11 active panels (7 built-in + 4 custom) |
+
+<sub>Timings are medians across 25 runs (<code>buildView</code>), 50 runs (<code>buildChart</code>), and 500 runs (<code>relocateGridWidget</code>).</sub>
 
 *Methodology: Measured directly on the compiled ESM runtime (`public/normalize.mjs`, `public/analytics.mjs`, `public/dashboard-layout.mjs`) in Linux 6.12 on Intel Xeon 6985P-C using Node.js with deterministic synthetic multi-provider usage payloads.*
 
