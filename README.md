@@ -1,186 +1,169 @@
+<div align="center">
+
 # ccusage-dashboards
 
-[![npm version](https://img.shields.io/npm/v/ccusage-dashboards.svg)](https://www.npmjs.com/package/ccusage-dashboards)
-[![license](https://img.shields.io/github/license/tosumitdhaka/ccusage-dashboards.svg)](LICENSE)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue.svg)](docs/TYPESCRIPT.md)
+**Local-first coding-agent token, cache, and cost dashboards powered by the official ccusage CLI.**
 
-**Local-first usage dashboards for coding agents**, powered by the official [ccusage](https://github.com/ccusage/ccusage) npm CLI.
+[![npm version](https://img.shields.io/npm/v/ccusage-dashboards?style=flat&color=E8792A)](https://www.npmjs.com/package/ccusage-dashboards)
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-2563EB?style=flat)](package.json)
+[![CI](https://img.shields.io/github/actions/workflow/status/tosumitdhaka/ccusage-dashboards/ci.yml?branch=main&style=flat&label=CI)](https://github.com/tosumitdhaka/ccusage-dashboards/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/tosumitdhaka/ccusage-dashboards?style=flat&color=16A34A)](LICENSE)
 
-Monitor Claude Code, Codex, Antigravity, and other supported sources using interactive, local-only token and cost visualizations. This project is **independent of upstream ccusage**: no Rust source, no fork release workflow, no private API integration.
+[![npm monthly downloads](https://img.shields.io/npm/dm/ccusage-dashboards?style=flat&color=0EA5E9)](https://www.npmjs.com/package/ccusage-dashboards)
+[![GitHub Stars](https://img.shields.io/github/stars/tosumitdhaka/ccusage-dashboards?style=flat&logo=github&color=F59E0B)](https://github.com/tosumitdhaka/ccusage-dashboards/stargazers)
 
-## Quick start (without cloning GitHub)
+**7 built-in widgets + 4 custom charts** · **206 KiB zero-bundler runtime** · **114/114 tests passing** · **100% local `127.0.0.1`**
 
-Run the latest release (**v0.3.0**) directly from outside any source checkout:
+[Features](#features) · [Widgets](#widgets-and-panels) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Benchmarks](#performance-and-footprint) · [Privacy](#privacy-and-accuracy)
 
-```powershell
+<sub>Part of the <a href="https://www.trishul-dev.com">Trishul Ecosystem</a> · Package: <a href="https://www.npmjs.com/package/ccusage-dashboards">npm</a> · Changelog: <a href="CHANGELOG.md">v0.3.0</a></sub>
+
+</div>
+
+Compare **Claude Code**, **Codex**, **Antigravity**, and other coding agents in one customizable local web dashboard. This independent app reads the stable JSON reports emitted by the official [ccusage CLI](https://github.com/ccusage/ccusage) — no fork workflow, no cloud telemetry, and no bundler or frontend framework overhead. Only sources detected on your machine appear; cost estimates are **API-equivalent estimates**, not subscription bills or remaining quotas.
+
+![Dashboard overview with synthetic usage data](screenshots/review-2026-10-12/dashboard-overview.jpg)
+
+## Features
+
+| Capability | Highlights (v0.3.0) |
+|---|---|
+| **12-Column Collision Grid** | Snap-aligned 12-column layout with 8px gutters, 1:1 RAF-coalesced header drag-and-drop with drop ghost preview, automated collision reflow, transactional editing, and keyboard reorder (`⌃` / `⌄`). |
+| **8-Edge & Corner Resizing** | Grab any border edge or corner to resize with a live floating outline and atomic commit on `pointerup` — moves never trigger full-dashboard SVG re-renders. |
+| **Unified Customization & Custom Charts** | Sticky header with global period selector (Today, Last 7 Days default, 14d, 30d, 90d, All Time), per-widget granularity (`Daily`, `Weekly`, `Monthly`, `Hourly`), live widget toggle chips, layout lock/unlock, validated JSON export/import (≤ 16 KiB, excludes usage logs), and up to **4 sandboxed custom charts**. |
+| **WCAG 2.1 AA & Mobile Drawer** | High-contrast palette (> 6.7:1), `:focus-visible` rings, semantic landmarks, native dialog light-dismiss (`Escape` / backdrop), touch-enabled floating HTML chart tooltips, and a slide-out mobile navigation drawer (≤ 740px). |
+| **Zero-Bundler TypeScript Core** | Authored in strict TypeScript (`src/client/`, `src/node/`), compiled to standard ESM JavaScript (206.1 KiB total runtime) with **1 direct production dependency** (`ccusage`), page visibility-aware polling (`document.hidden`), and safe iterative reductions that avoid V8 call-stack limits on large histories. |
+
+<table>
+  <tr>
+    <td><img src="screenshots/review-2026-10-12/dashboard-customization.jpg" alt="Workspace customization dialog" /></td>
+    <td><img src="screenshots/review-2026-10-12/model-visualization-editor.jpg" alt="Model visualization editor" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Workspace layout customization modal (synthetic data)</sub></td>
+    <td align="center"><sub>Per-widget visualization &amp; dimension editor (synthetic data)</sub></td>
+  </tr>
+</table>
+
+## Widgets and Panels
+
+The dashboard registers **7 built-in widgets** plus up to **4 user-defined custom charts** (`line` or ranked `bars` grouped by `total`, `provider`, or `model`):
+
+| Panel ID | Title | Visual | Supported Controls |
+|---|---|---|---|
+| `kpis` | **Usage summary** | Stat cards | `provider`, `model`, `period` |
+| `trend` | **Usage over time** | SVG line chart + floating tooltip | `provider`, `model`, `period`, `metric`, `breakdown` (`Daily`/`Weekly`/`Monthly`/`Hourly`) |
+| `providers` | **Provider distribution** | Ranked horizontal bars | `provider`, `period`, `metric` |
+| `models` | **Model distribution** | Ranked bar list | `provider`, `model`, `period`, `metric` |
+| `cache` | **Cache and input** | Adaptive 1/2/4-col cards | `provider`, `model`, `period` |
+| `sessions` | **Session explorer** | Ranked bars + breakdown table | `provider`, `model`, `metric` |
+| `guidance` | **Data notes** | Pricing & methodology notes | Automatic unpriced-model & accuracy notices |
+| `custom-1..4` | **Custom Graph Builder** | Line or ranked bars (up to 4) | `period`, `metric` (tokens/cache/cost), `breakdown` (total/provider/model) |
+
+See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for the full panel schema and JSON import/export format.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    LOGS["Local Agent History<br/>Claude Code · Codex · Antigravity"] --> CLI["Official ccusage CLI<br/>daily --sections ... --by-agent -j"]
+    CLI --> ADAPTER["Node Adapter<br/>ccusage-adapter.mjs"]
+    ADAPTER --> SERVER["Loopback HTTP Server<br/>127.0.0.1:4177 · Host & CSP Guards"]
+    SERVER <--> SNAP["Local Hourly Snapshots<br/>~/.ccusage-dashboard/history/snapshots.json"]
+    SERVER -->|"/api/usage · /api/hourly"| NORM["Client Normalize & Analytics<br/>normalize.mjs · analytics.mjs"]
+    NORM --> GRID["12-Col Collision Grid & SVG Charts<br/>7 Built-in + 4 Custom Panels"]
+    GRID <--> STORE["Browser localStorage<br/>Layout & JSON Export/Import (<= 16 KiB)"]
+```
+
+## Quick Start
+
+Requires **Node.js 20+** and npm.
+
+### Option 1: Direct Node Launch (Recommended — Works Around npm Symlink Issue)
+
+On macOS or Linux, an npm bin symlink launcher can exit without starting the server ([#16](https://github.com/tosumitdhaka/ccusage-dashboards/issues/16)). Run the installed entrypoint directly in an empty directory:
+
+```sh
+npm install --no-save ccusage-dashboards@0.3.0
+node ./node_modules/ccusage-dashboards/bin/ccusage-dashboards.mjs --version
+node ./node_modules/ccusage-dashboards/bin/ccusage-dashboards.mjs
+```
+
+Open **`http://127.0.0.1:4177`** and compare **Providers** and **Models** (if there is no activity in the last 7 days, switch the period selector to **All Time**). Press `Ctrl+C` to stop.
+
+### Option 2: `npx` / `bunx` or Global CLI
+
+```sh
 npx --yes ccusage-dashboards@0.3.0
-```
-
-Or with Bun:
-
-```powershell
+# or with Bun (still requires Node.js 20+ for the CLI shebang):
 bunx ccusage-dashboards@0.3.0
+# custom port:
+node ./node_modules/ccusage-dashboards/bin/ccusage-dashboards.mjs --port 4178
 ```
 
-Both commands automatically install the dashboard and its official `ccusage` CLI dependency from npm into your package manager cache, then launch the local web app. Open **http://127.0.0.1:4177**. Use `Ctrl+C` to stop.
+### Environment Variables
 
-> [!NOTE]
-> Node.js 20+ is required even when starting through Bun because the executable shim uses a Node shebang.
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `4177` | Local HTTP port (`--port` CLI flag overrides `PORT`). |
+| `CCUSAGE_OFFLINE` | unset | Set to `1` to disable public pricing catalog fetches from LiteLLM / models.dev. |
+| `CCUSAGE_BIN` | bundled `ccusage` | Full path to a custom native `ccusage` executable. |
 
-For a persistent global installation:
+## Performance and Footprint
 
-```powershell
-npm install --global ccusage-dashboards@0.3.0
-ccusage-dashboards
-ccusage-dashboards --port 4178
-```
+Verified measurements on **`v0.3.0`** (current `main` / `docs/landing-page-refresh`):
 
-## Developer checkout
+| Metric | Measured Result (v0.3.0) | Scope / Workload |
+| --- | ---: | --- |
+| **Compiled Runtime Footprint** | **206.1 KiB** | 15.1 KiB Node ESM (4 files) + 191.0 KiB browser UI (9 static files, zero bundler) |
+| **Direct Runtime Dependencies** | **1** | `ccusage` only (`package.json`) |
+| **Automated Test Suite** | **114 / 114 passed** | Native `node:test` unit, HTTP, layout, schema, and snapshot tests (0 failures) |
+| **Report Normalization (`buildView`)** | **4.20 ms** | 1,095 daily rows (365d × 3 providers) + 2,000 sessions |
+| **Custom Chart Aggregation (`buildChart`)** | **11.72 ms** | 1,095 daily rows (4 models/row) |
+| **12-Column Collision Solver (`relocateGridWidget`)** | **29.3 µs** | 11 active panels (7 built-in + 4 custom) |
 
-Requires Node.js 20+ with npm (or Bun as a package manager).
+<sub>Timings are medians across 25 runs (<code>buildView</code>), 50 runs (<code>buildChart</code>), and 500 runs (<code>relocateGridWidget</code>).</sub>
 
-```powershell
+*Methodology: Measured directly on the compiled ESM runtime (`public/normalize.mjs`, `public/analytics.mjs`, `public/dashboard-layout.mjs`) in Linux 6.12 on Intel Xeon 6985P-C using Node.js with deterministic synthetic multi-provider usage payloads.*
+
+## Privacy and Accuracy
+
+- **Loopback-only binding**: The server listens strictly on `127.0.0.1`, validates incoming `Host` headers, and enforces a strict Content Security Policy (CSP).
+- **Local storage only**: Observed hourly snapshots are stored in `~/.ccusage-dashboard/history/snapshots.json`; layout preferences live in browser `localStorage` and never include usage logs or secrets.
+- **Offline pricing mode**: By default, `ccusage` may refresh public pricing catalogs from LiteLLM and models.dev. Set `export CCUSAGE_OFFLINE=1` (macOS/Linux) or `$env:CCUSAGE_OFFLINE = "1"` (Windows PowerShell) before starting to disable external catalog requests.
+- **Honest cost & range caveats**: Unpriced models remain visibly unpriced; hourly charts reflect deltas between observed snapshots rather than historical reconstruction; in `v0.3.0`, relative date ranges can include an extra day near the cutoff ([#14](https://github.com/tosumitdhaka/ccusage-dashboards/issues/14)).
+
+## Development & Documentation
+
+```sh
 git clone https://github.com/tosumitdhaka/ccusage-dashboards.git
 cd ccusage-dashboards
 npm ci
-npm start        # or npm run dashboard
+npm run check     # Type-check TypeScript, build ESM, validate JS syntax
+npm test          # Run 114 native Node unit & integration tests
+npm run packcheck # Verify publishable npm archive manifest
+npm start         # Launch local server on http://127.0.0.1:4177
 ```
 
-The dashboard communicates with the official `ccusage` CLI strictly through stable command-line JSON output, never undocumented internal JS APIs:
+| Document | Contents |
+|---|---|
+| [Customization Guide](docs/CUSTOMIZATION.md) | Widget registry, 12-column grid, custom charts, JSON import/export schema |
+| [TypeScript Architecture](docs/TYPESCRIPT.md) | `src/client/` and `src/node/` build pipeline and zero-bundler ESM artifacts |
+| [Migration & Troubleshooting](docs/MIGRATION.md) | Upgrading from earlier forks, `CCUSAGE_BIN`, offline mode, common issues |
+| [Publishing Checklist](docs/PUBLISHING.md) | Reproducible npm tarball verification and release workflow |
+| [Changelog](CHANGELOG.md) | Full release history |
 
-```powershell
-bunx ccusage daily --sections daily,weekly,monthly,session --by-agent -j
-```
+## Commercial Support & Consulting
 
-## Features in v0.3.0
+Need custom developer-analytics dashboards, TypeScript/Node observability tooling, or telemetry integrations? Fixed-scope engineering sprints and 48-hour fixes: **[trishul-dev.com/hire](https://www.trishul-dev.com/hire)** or **[sumit.dhaka@trishul-dev.com](mailto:sumit.dhaka@trishul-dev.com)**.
 
-- **Full TypeScript Foundation & Zero Runtime Overhead:**
-  - Modern, type-safe codebase authored in strict TypeScript across client modules (`src/client/`), server, CLI, and build scripts (`src/node/`).
-  - Zero production runtime dependencies beyond the official `ccusage` CLI.
-  - Shipped as precompiled, standard ESM JavaScript for instant startup without runtime compilation or bundlers.
-  - Local-first, privacy-focused architecture keeping all telemetry and snapshots on your machine.
-- **Persistent Sticky Header & Period Range Selector:**
-  - Sticky top navigation bar (`.topbar`) featuring backdrop blur (`backdrop-filter: blur(12px)`), subtle border, and live status indicator.
-  - Global **Period Date Range** selector with synchronized filtering across all visualizations:
-    * `Today`
-    * `Last 7 Days` (**default**)
-    * `Last 14 Days`
-    * `Last 30 Days`
-    * `Last 90 Days`
-    * `All Time`
-  - Inline navigation anchors for quick section jumping and mobile drawer toggle.
-- **High-Density 12-Column Collision Grid:**
-  - Snap-aligned 12-column grid layout with compact 8px gutters (`GRID_GAP_PX = 8`) maximizing information density.
-  - Header drag-and-drop reordering with real-time drop ghost preview.
-  - Automated collision resolution that pushes displaced cards downward cleanly without overlapping.
-  - Accessible keyboard reordering via `⌃` (Move up) and `⌄` (Move down) controls.
-- **8-Edge & Corner Resizing:**
-  - Interactive 8-zone resizing: grab any border edge (top, bottom, left, right) or any corner grip.
-  - Floating snap outline tracks bounding geometry in real time without triggering expensive SVG re-renders during pointer moves.
-  - Atomic layout commit on pointer release (`pointerup`).
-- **Unified Layout Customization Toolbar:**
-  - Streamlined `#layout-toolbar` integrating all view preferences into one surface.
-  - In-place dashboard view renaming with live local storage persistence.
-  - Live toggleable widget chips (KPIs, Trend, Providers, Models, Cache, Data Notes, Sessions) to show or hide panels on the fly.
-  - Layout lock/unlock toggle (`🔒 Layout Locked` / `🔓 Layout Unlocked`) showing the true grid state.
-  - One-click layout reset to restore default card placements.
-  - Validated JSON configuration export and import (up to 16 KiB, schema-validated, strictly excludes private usage logs or tokens).
-- **Per-Widget Granularity Selection:**
-  - Granularity controls (`Daily`, `Weekly`, `Monthly`, `Hourly`) located directly within widget headers (e.g. Trend chart and custom graphs).
-  - Clean inline dropdowns revealed on hover or focus (`:hover` / `:focus-within`), eliminating redundant global filter bars and preserving chart canvas height.
-- **Instant Touch-Enabled HTML Floating Tooltips:**
-  - Dynamic HTML floating tooltips on SVG trend charts with instant touch and hover tracking.
-  - Formatted breakdown of token categories (Input, Output, Cache Reads/Writes) or estimated USD costs for each data point without clipping.
-- **Accessible Mobile Navigation Drawer:**
-  - Responsive breakpoint (`<= 740px`) automatically converts the 12-column grid into a clean, single-column vertical stack.
-  - Accessible slide-out navigation drawer with dedicated hamburger toggle button (`#menu-toggle`).
-  - Desktop-only drag handles gracefully hide on touch screens while retaining accessible arrow reordering.
-- **WCAG 2.1 AA Accessibility & High Contrast:**
-  - High-contrast color palette exceeding 6.7:1 contrast ratios across text, icons, borders, and charts.
-  - Prominent `:focus-visible` focus rings for keyboard navigation.
-  - Semantic HTML markup with accessible landmark regions, table header scopes, and ARIA labels.
-  - Native dialog dismissal on backdrop click or `Escape` key.
-- **Page Visibility-Aware Background Telemetry Polling:**
-  - Automatic polling suspension when the dashboard browser tab is hidden or backgrounded (`document.hidden`).
-  - Instant resumption when focus returns, conserving CPU cycles, network requests, and battery life.
-- **Safe Iterative Reductions:**
-  - Memory-safe iterative reduction algorithms replacing recursive or array-spread patterns (e.g. `Math.max(...items)`).
-  - Eliminates V8 engine call stack limits (`RangeError: Maximum call stack size exceeded`) when processing long-running or high-volume agent history logs.
-- **Custom Graph Builder:**
-  - Build up to four custom line or ranked bar charts from local `ccusage` report metrics.
-  - Select period, metric (tokens/cache/cost), and grouping (total, provider, model).
-  - Strictly sandboxed data-only schema: no arbitrary code execution or unvalidated CSV imports.
-- **Comprehensive Observability & Local Snapshots:**
-  - KPI summary totals: reported tokens, input, output, cache reads/writes, and estimated API-equivalent cost.
-  - Most-used models ranked bar list with unified single-region scrolling.
-  - Input and cache breakdown cards adapting automatically between 1, 2, and 4 columns.
-  - Session token and cost breakdown table.
-  - Observed hourly deltas preserved across restarts (`~/.ccusage-dashboard/history/snapshots.json`).
+<div align="center">
 
-## Privacy and accuracy
+**Made with 🔱 by [Sumit Dhaka](https://github.com/tosumitdhaka) · [Trishul Ecosystem](https://www.trishul-dev.com)**
 
-- **Local-only binding:** The server binds exclusively to `127.0.0.1`, validates incoming `Host` headers, and enforces a strict Content Security Policy (CSP).
-- **No telemetry / SaaS:** No token logs, session details, or usage telemetry are sent to remote services.
-- **Qualified cost estimates:** Cost figures are **estimated API equivalents, not subscription charges**. Actual Codex/Claude subscription quotas or reset timers are not available in ccusage JSON.
-- **Honest unpriced models:** Unpriced internal model IDs remain visibly unpriced rather than assigned fabricated zero rates.
-- **Offline mode:** By default, `ccusage` may refresh public pricing catalogs from LiteLLM/models.dev. Set `CCUSAGE_OFFLINE=1` to disable catalog network requests.
-- **Local snapshot storage:** Historical observations are saved locally to `~/.ccusage-dashboard/history/snapshots.json`.
+[![GitHub](https://img.shields.io/badge/GitHub-tosumitdhaka-181717?style=flat&logo=github)](https://github.com/tosumitdhaka)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=flat&logo=linkedin)](https://www.linkedin.com/in/sumit-dhaka-a5a796b3/)
 
-## Configuration
+*If this dashboard helps track your coding-agent usage, please consider [starring the repository](https://github.com/tosumitdhaka/ccusage-dashboards).*
 
-Configure the dashboard using standard environment variables:
-
-```powershell
-$env:PORT = "4178"             # Custom local port (default: 4177)
-$env:CCUSAGE_OFFLINE = "1"     # Disable public pricing catalog network fetches
-$env:CCUSAGE_BIN = "C:\tools\ccusage.exe" # Custom native ccusage binary override
-npm run dashboard
-```
-
-For troubleshooting and common migration patterns, see [migration and troubleshooting](docs/MIGRATION.md).
-
-## Development and verification
-
-Authoritative source code is written in TypeScript in `src/client/` and `src/node/` and compiled to standard JavaScript:
-
-```bash
-npm ci
-npm run typecheck    # Validate TypeScript types across client and node
-npm run build        # Compile client and node TypeScript
-npm run check        # Full check: typecheck, build, and node --check on all entrypoints
-npm test             # Execute 114 native Node unit and integration tests
-npm run packcheck    # Dry-run npm pack to verify publishable archive manifest
-```
-
-| TypeScript source | Emitted JavaScript | Role |
-| --- | --- | --- |
-| `src/client/dashboard.ts` | `public/dashboard.js` | Browser controller & UI orchestration |
-| `src/client/dashboard-layout.mts` | `public/dashboard-layout.mjs` | Grid math, collision detection & drag/resize |
-| `src/client/chart-presentation.mts` | `public/chart-presentation.mjs` | SVG rendering & chart tooltips |
-| `src/client/widget-registry.mts` | `public/widget-registry.mjs` | Widget specifications & schema validation |
-| `src/client/dashboard-config.mts` | `public/dashboard-config.mjs` | Local storage persistence & migration |
-| `src/client/normalize.mts` | `public/normalize.mjs` | CLI JSON report normalization |
-| `src/client/analytics.mts` | `public/analytics.mjs` | Metric aggregation & hourly delta tracking |
-| `src/node/server.mts` | `server.mjs` | Loopback HTTP server & static asset host |
-| `src/node/ccusage-adapter.mts` | `ccusage-adapter.mjs` | Bounded child process execution for ccusage CLI |
-| `src/node/snapshots.mts` | `snapshots.mjs` | Hourly snapshot persistence engine |
-| `src/node/bin/ccusage-dashboards.mts` | `bin/ccusage-dashboards.mjs` | Published CLI binary entrypoint |
-
-For further details, refer to:
-- [Custom Dashboard Architecture](docs/CUSTOMIZATION.md)
-- [TypeScript Application Migration](docs/TYPESCRIPT.md)
-- [npm Publishing Guide](docs/PUBLISHING.md)
-- [Migration from Fork](docs/MIGRATION.md)
-
-## Project status
-
-**v0.3.0** is the release candidate on the `refactor/typescript-foundation` branch, featuring full TypeScript architecture, high-density 12-column grid customization, responsive mobile navigation, WCAG 2.1 AA accessibility, and zero production runtime dependencies.
-
-The official `ccusage` project is separately maintained and MIT licensed. This repository depends on its published npm package rather than vendoring native source.
-
-## Publishing
-
-The npm package distribution is defined by `package.json` with entrypoint `bin/ccusage-dashboards.mjs`. Shipped files include the server, adapter, snapshot engine, and compiled `public/` web assets. CI verifies the tarball file list and checksums before publication.
-
-Maintainers: see the [npm publishing checklist](docs/PUBLISHING.md).
+</div>
